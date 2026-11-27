@@ -43,7 +43,7 @@ const Table = () => {
                       },
                 });
                 const result = await response.json();
-                const data = result.usulan_pokok_pikiran;
+                const data = result.data;
                 if(data.length == 0){
                     setDataNull(true);
                     setPokir([]);
