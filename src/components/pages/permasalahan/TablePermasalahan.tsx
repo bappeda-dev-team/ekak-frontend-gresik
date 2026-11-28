@@ -10,7 +10,6 @@ import { FormPermasalahan } from "./FormPermasalahan";
 import { useBrandingContext } from "@/context/BrandingContext";
 
 interface Table {
-    roles: string;
     kode_opd: string;
     tahun: string;
 }
@@ -31,14 +30,13 @@ interface Pohon {
     childs: Pohon[]
 }
 interface Childs {
-    roles: string;
     data?: Pohon;
     rowSpan: number;
     tahun: number;
     editing?: () => void;
 }
 
-export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) => {
+export const TablePermasalahan: React.FC<Table> = ({ kode_opd, tahun }) => {
 
     const { branding } = useBrandingContext();
     const branding_tahun = branding?.tahun ? branding?.tahun.value : 0;
@@ -63,7 +61,7 @@ export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) =
                 });
                 const result = await response.json();
                 if (result.code === 200 || result.code === 2001) {
-                    if (result.data.childs.length === 0) {
+                    if (result.data.childs === null) {
                         setDataNull(true);
                         setError(false)
                         setPohon([]);
@@ -145,7 +143,6 @@ export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) =
                                     <tr>
                                         <td rowSpan={p.childs ? calculatedTotalRow2 + 1 : 2} className="border-x border-b border-black px-3 py-4 text-center">{index + 1}</td>
                                         <Childs
-                                            roles={roles}
                                             data={p}
                                             rowSpan={p.childs ? calculatedTotalRow2 + 1 : 2}
                                             tahun={branding_tahun}
@@ -161,7 +158,6 @@ export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) =
                                             <React.Fragment key={t.id || sub_index}>
                                                 <tr>
                                                     <Childs
-                                                        roles={roles}
                                                         data={t}
                                                         rowSpan={t.childs ? t.childs.length + 1 : 2}
                                                         tahun={branding_tahun}
@@ -176,7 +172,6 @@ export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) =
                                                     t.childs.map((o: Pohon, subsub_index: number) => (
                                                         <tr key={o.id || subsub_index}>
                                                             <Childs
-                                                                roles={roles}
                                                                 data={o}
                                                                 rowSpan={1}
                                                                 tahun={branding_tahun}
@@ -198,7 +193,7 @@ export const TablePermasalahan: React.FC<Table> = ({ roles, kode_opd, tahun }) =
 
 }
 
-export const Childs: React.FC<Childs> = ({ roles, data, rowSpan, tahun }) => {
+export const Childs: React.FC<Childs> = ({ data, rowSpan, tahun }) => {
 
     const [Edit, setEdit] = useState<boolean>(false);
     const [JenisForm, setJenisForm] = useState<"baru" | "edit" | "">("");
@@ -216,40 +211,43 @@ export const Childs: React.FC<Childs> = ({ roles, data, rowSpan, tahun }) => {
     }
 
     const handlePilih = async (id: number) => {
-        const API_URL_PERMASALAHAN = process.env.NEXT_PUBLIC_API_URL_PERMASALAHAN;
-        const formData = {
-            masalah_id: id,
-            kode_opd: data?.perangkat_daerah.kode_opd,
-            tahun: String(tahun),
-        }
-        // console.log(formData);
-        try {
-            setLoadingPilih(true);
-            const response = await fetch(`${API_URL_PERMASALAHAN}/permasalahan_terpilih/create`, {
-                method: "POST",
-                headers: {
-                    'Content-Type': "application/json",
-                },
-                body: JSON.stringify(formData),
-            });
-            const result = await response.json();
-            if (result.code === 200) {
-                AlertNotification("Berhasil", "Berhasil memilih data permasalahan, lanjut ke halaman isu strategis", "success", 2000, true);
-                setTerpilh(true);
-            } else {
-                AlertNotification("Gagal", `${result.data}`, "error");
+        if (data?.perangkat_daerah.kode_opd === null || data?.perangkat_daerah.kode_opd === undefined) {
+            AlertNotification("Kode OPD tidak ada", "Reload halaman dan coba lagi", "error", 5000)
+        } else {
+            const API_URL_PERMASALAHAN = process.env.NEXT_PUBLIC_API_URL_PERMASALAHAN;
+            const formData = {
+                masalah_id: id,
+                kode_opd: data?.perangkat_daerah.kode_opd,
+                tahun: String(tahun),
             }
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoadingPilih(false);
+            // console.log(formData);
+            try {
+                setLoadingPilih(true);
+                const response = await fetch(`${API_URL_PERMASALAHAN}/permasalahan_terpilih/create`, {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': "application/json",
+                    },
+                    body: JSON.stringify(formData),
+                });
+                const result = await response.json();
+                if (result.code === 200) {
+                    AlertNotification("Berhasil", "Berhasil memilih data permasalahan, lanjut ke halaman isu strategis", "success", 2000, true);
+                    setTerpilh(true);
+                } else {
+                    AlertNotification("Gagal", `${result.data}`, "error");
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setLoadingPilih(false);
+            }
         }
     }
 
     if (Edit) {
         return (
             <FormPermasalahan
-                roles={roles}
                 data={data}
                 rowSpan={rowSpan}
                 editing={() => handleEdit("")}
@@ -279,48 +277,46 @@ export const Childs: React.FC<Childs> = ({ roles, data, rowSpan, tahun }) => {
                         ${data?.level_pohon === 4 && 'bg-red-300'}
                         ${data?.level_pohon === 5 && 'bg-blue-200'}
                         ${data?.level_pohon === 6 && 'bg-emerald-200'}
-                        `}
+                    `}
+                >
+                    <div className="flex flex-col justify-center items-center gap-2">
+                        <ButtonSkyBorder
+                            className="w-full"
+                            onClick={() => {
+                                if (data?.is_permasalahan) {
+                                    handleEdit("edit");
+                                } else {
+                                    handleEdit("baru");
+                                }
+                            }}
                         >
-                    {roles != "reviewer" &&
-                        <div className="flex flex-col justify-center items-center gap-2">
-                            <ButtonSkyBorder
-                                className="w-full"
+                            <TbPencil className="mr-1" />
+                            Edit
+                        </ButtonSkyBorder>
+                        {(data?.permasalahan_terpilih || Terpilih) &&
+                            <ButtonBlack className="cursor-not-allowed">
+                                Terpilih
+                            </ButtonBlack>
+                        }
+                        {(data?.is_permasalahan && !data?.permasalahan_terpilih && !Terpilih) &&
+                            <ButtonBlack className="w-full"
                                 onClick={() => {
-                                    if (data?.is_permasalahan) {
-                                        handleEdit("edit");
-                                    } else {
-                                        handleEdit("baru");
-                                    }
+                                    AlertQuestion("Pilih?", `${data?.nama_pohon}`, "question", "Pilih", "Batal").then((result) => {
+                                        if (result.isConfirmed) {
+                                            if (data?.id_permasalahan) {
+                                                handlePilih(data.id_permasalahan);
+                                            } else {
+                                                AlertNotification("ERROR", "ID permasalahan tidak ditemukan / kosong, hubungi tim developer", "error");
+                                            }
+                                        }
+                                    });
                                 }}
                             >
-                                <TbPencil className="mr-1" />
-                                Edit
-                            </ButtonSkyBorder>
-                            {(data?.permasalahan_terpilih || Terpilih) &&
-                                <ButtonBlack className="cursor-not-allowed">
-                                    Terpilih
-                                </ButtonBlack>
-                            }
-                            {(data?.is_permasalahan && !data?.permasalahan_terpilih && !Terpilih) &&
-                                <ButtonBlack className="w-full"
-                                    onClick={() => {
-                                        AlertQuestion("Pilih?", `${data?.nama_pohon}`, "question", "Pilih", "Batal").then((result) => {
-                                            if (result.isConfirmed) {
-                                                if (data?.id_permasalahan) {
-                                                    handlePilih(data.id_permasalahan);
-                                                } else {
-                                                    AlertNotification("ERROR", "ID permasalahan tidak ditemukan / kosong, hubungi tim developer", "error");
-                                                }
-                                            }
-                                        });
-                                    }}
-                                >
-                                    <TbCheckbox className="mr-1" />
-                                    Pilih
-                                </ButtonBlack>
-                            }
-                        </div>
-                    }
+                                <TbCheckbox className="mr-1" />
+                                Pilih
+                            </ButtonBlack>
+                        }
+                    </div>
                 </td>
             </React.Fragment>
         )
