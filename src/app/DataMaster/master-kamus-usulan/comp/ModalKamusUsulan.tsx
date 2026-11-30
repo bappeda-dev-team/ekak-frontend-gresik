@@ -50,6 +50,7 @@ export const ModalKamusUsulan: React.FC<modal> = ({ isOpen, onClose, onSuccess, 
             //key : value
             nama_kamus_usulan: data.nama_kamus_usulan,
             kode_kamus_usulan: data.kode_kamus_usulan,
+            tahun: branding?.tahun?.value,
         };
         // console.log(formData);
         try {

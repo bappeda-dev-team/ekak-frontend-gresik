@@ -74,25 +74,25 @@ const Table = () => {
         }
     }
 
-    // const hapusKamus = async (id: any) => {
-    //     const API_URL = process.env.NEXT_PUBLIC_API_URL;
-    //     try {
-    //         const response = await fetch(`${API_URL}/subkegiatanopd/delete/${id}`, {
-    //             method: "DELETE",
-    //             headers: {
-    //                 Authorization: `${token}`,
-    //                 'Content-Type': 'application/json',
-    //             },
-    //         })
-    //         if (!response.ok) {
-    //             alert("cant fetch data")
-    //         }
-    //         setData(Data.filter((data) => (data.id !== id)))
-    //         AlertNotification("Berhasil", "Data Kamus Usulan Berhasil Di hapus", "success", 1000);
-    //     } catch (err) {
-    //         AlertNotification("Gagal", "cek koneksi internet atau database server", "error", 2000);
-    //     }
-    // };
+    const hapusKamus = async (id: any) => {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL;
+        try {
+            const response = await fetch(`${API_URL}/kamus_usulan/delete/${id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `${token}`,
+                    'Content-Type': 'application/json',
+                },
+            })
+            if (!response.ok) {
+                alert("cant fetch data")
+            }
+            setData(Data.filter((data) => (data.id !== id)))
+            AlertNotification("Berhasil", "Data Kamus Usulan Berhasil Di hapus", "success", 1000);
+        } catch (err) {
+            AlertNotification("Gagal", "cek koneksi internet atau database server", "error", 2000);
+        }
+    };
 
     if (Loading) {
         return (
@@ -167,7 +167,7 @@ const Table = () => {
                                                 onClick={() => {
                                                     AlertQuestion("Hapus?", "Hapus Kamus Usulan yang dipilih?", "question", "Hapus", "Batal").then((result) => {
                                                         if (result.isConfirmed) {
-                                                            // hapusSubKegiatan(data.id);
+                                                            hapusKamus(item.id);
                                                         }
                                                     });
                                                 }}
