@@ -40,6 +40,12 @@ export const ModalKamusUsulan: React.FC<modal> = ({ isOpen, onClose, onSuccess, 
 
     const onSubmit: SubmitHandler<FormValue> = async (data) => {
         const API_URL = process.env.NEXT_PUBLIC_API_URL;
+        let url = '';
+        if(jenis === "tambah"){
+            url = "kamus_usulan/create"
+        } else {
+            url = `kamus_usulan/update/${Data?.id}`
+        }
         const formData = {
             //key : value
             nama_kamus_usulan: data.nama_kamus_usulan,
@@ -48,7 +54,7 @@ export const ModalKamusUsulan: React.FC<modal> = ({ isOpen, onClose, onSuccess, 
         // console.log(formData);
         try {
             setProses(true);
-            const response = await fetch(`${API_URL}/`, {
+            const response = await fetch(`${API_URL}/${url}`, {
                 method: "POST",
                 headers: {
                     Authorization: `${token}`,
