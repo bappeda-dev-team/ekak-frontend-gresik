@@ -112,7 +112,7 @@ export const ModalPokirDewan: React.FC<modal> = ({ isOpen, onClose, onSuccess, j
     const fetchKamusUsulan = async () => {
         try {
             setLoadingKamus(true)
-            const response = await fetch(`${branding?.api_perencanaan}/kamus_usulan/findall`, {
+            const response = await fetch(`${branding?.api_perencanaan}/kamus_usulan/findall?tahun=${branding?.tahun?.value}`, {
                 headers: {
                     Authorization: `${token}`,
                     'Content-Type': 'application/json',
