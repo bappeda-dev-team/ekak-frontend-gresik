@@ -65,7 +65,8 @@ import {
     TbFlag,
     TbFlagPin,
     TbPencilPlus,
-    TbShieldSearch
+    TbShieldSearch,
+    TbLockSquare
 } from "react-icons/tb";
 import Image from "next/image";
 import { usePathname, useParams } from "next/navigation";
@@ -615,6 +616,18 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
                                     </span>
                                 </li>
                             </Link>
+                            <Link href="/DataMaster/ikk">
+                                <li
+                                className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl transition-all duration-300 ease-in-out ${url === "/DataMaster/ikk" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                >
+                                <TbLockSquare className="text-xl" />
+                                <span
+                                    className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                >
+                                    Master IKK
+                                </span>
+                                </li>
+                            </Link>
                             {/* LABEL MASTER PROGRAM KEGIATAN */}
                             <li
                                 className={`flex justify-between items-center gap-x-2 cursor-pointer p-2 rounded-xl transition-all duration-300 ease-in-out hover:bg-slate-500`}
@@ -774,6 +787,18 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
                                         >
                                             Master Potensi Perangkat Daerah
                                         </span>
+                                    </li>
+                                </Link>
+                                <Link href="/DataMasterOpd/ikk">
+                                    <li
+                                    className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl transition-all duration-300 ease-in-out ${url === "/DataMasterOpd/ikk" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbLockSquare className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Master IKK
+                                    </span>
                                     </li>
                                 </Link>
                                 <li
@@ -1287,6 +1312,18 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
                                             className={`${!isOpen && "hidden"} origin-left duration-200`}
                                         >
                                             IKU OPD
+                                        </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renstra/ikk">
+                                    <li
+                                        className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl ${url === "/Renstra/ikk" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                        <TbLockSquare className="text-xl" />
+                                        <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                        >
+                                        IKK OPD
                                         </span>
                                     </li>
                                 </Link>
