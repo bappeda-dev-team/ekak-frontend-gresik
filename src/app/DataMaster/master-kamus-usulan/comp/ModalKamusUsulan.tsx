@@ -45,29 +45,29 @@ export const ModalKamusUsulan: React.FC<modal> = ({ isOpen, onClose, onSuccess, 
             nama_kamus_usulan: data.nama_kamus_usulan,
             kode_kamus_usulan: data.kode_kamus_usulan,
         };
-        console.log(formData);
-        // try {
-        //     setProses(true);
-        //     const response = await fetch(`${API_URL}/`, {
-        //         method: "POST",
-        //         headers: {
-        //             Authorization: `${token}`,
-        //             'Content-Type': 'application/json',
-        //         },
-        //         body: JSON.stringify(formData),
-        //     });
-        //     if (response.ok) {
-        //         AlertNotification("Berhasil", "Berhasil menyimpan kamus usulan", "success", 1000);
-        //         onClose();
-        //          onSuccess();
-        //     } else {
-        //         AlertNotification("Gagal", "terdapat kesalahan pada backend / database server", "error", 2000);
-        //     }
-        // } catch (err) {
-        //     AlertNotification("Gagal", "cek koneksi internet/terdapat kesalahan pada database server", "error", 2000);
-        // } finally {
-        //     setProses(false);
-        // }
+        // console.log(formData);
+        try {
+            setProses(true);
+            const response = await fetch(`${API_URL}/`, {
+                method: "POST",
+                headers: {
+                    Authorization: `${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+            if (response.ok) {
+                AlertNotification("Berhasil", "Berhasil menyimpan kamus usulan", "success", 1000);
+                onClose();
+                 onSuccess();
+            } else {
+                AlertNotification("Gagal", "terdapat kesalahan pada backend / database server", "error", 2000);
+            }
+        } catch (err) {
+            AlertNotification("Gagal", "cek koneksi internet/terdapat kesalahan pada database server", "error", 2000);
+        } finally {
+            setProses(false);
+        }
     };
 
     if (!isOpen) {

@@ -132,6 +132,7 @@ export const ModalPokirDewan: React.FC<modal> = ({ isOpen, onClose, onSuccess, j
                 }
             } else {
                 AlertNotification("Gagal", "gagal mendapatkan data dropdown kamus usulan", "error", 3000, true);
+                setOptionKamus([]);
                 console.log(result);
             }
         } catch (err) {
