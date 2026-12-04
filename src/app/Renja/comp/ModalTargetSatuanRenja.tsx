@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from "react";
-import { TbTrash } from "react-icons/tb";
+import { TbDeviceFloppy, TbX } from "react-icons/tb";
 import { Controller, SubmitHandler, useForm, useFieldArray } from "react-hook-form";
 import { ButtonSky, ButtonRed } from '@/components/global/Button';
 import { getToken } from "@/components/lib/Cookie";
@@ -10,183 +10,280 @@ import { AlertNotification, AlertQuestion } from "@/components/global/Alert";
 import { useBrandingContext } from "@/context/BrandingContext";
 
 interface Indikator {
+    id: string;
     kode_indikator: string;
-    kode: string;
-    kode_opd: string;
+    id_tujuan_opd?: number;
     indikator: string;
+    tipe_realisasi: string;
+    jenis_realisasi: string;
+    definisi_operasional: string;
+    rumus_perhitungan: string;
+    sumber_data: string;
+    target: Target[];
+    target_ranwal: Target[];
+    target_rankhir: Target[];
+    target_penetapan: Target[];
+}
+interface Target {
+    id: string;
+    indikator_id: string;
     tahun: string;
-    target_id: number;
     target: string;
     satuan: string;
 }
-
+interface Targets extends Target {
+    kode_indikator?: string;
+    tahun: string;
+    id: string,
+    target: string;
+    satuan: string;
+}
+interface FormValue {
+    targets: Targets[];
+}
 interface modal {
     isOpen: boolean;
     onClose(): void;
     menu: "ranwal" | "rankhir" | "penetapan";
-    Data: Indikator | null;
+    target_awal: Targets[];
+    target_edit: Targets[];
+    indikator: Indikator | null;
+    tahun: string;
+    metode: "edit" | "tambah";
+    fitur: "tujuan_opd" | "sasaran_opd" | "tujuan_pemda" | "sasaran_pemda";
     onSuccess(): void;
 }
 
-export const ModalTargetSatuanRenja: React.FC<modal> = ({ isOpen, onClose, Data, menu, onSuccess }) => {
+export const ModalTargetSatuanRenja: React.FC<modal> = ({ isOpen, onClose, tahun, fitur, indikator, target_awal, target_edit, menu, onSuccess, metode }) => {
 
     const { branding } = useBrandingContext();
-    const { control, handleSubmit, reset } = useForm<Indikator>({
+    const { control, handleSubmit, reset, formState: { errors } } = useForm<FormValue>({
         defaultValues: {
-            indikator: Data?.indikator || "indikator kosong / tidak terbaca",
-            kode_indikator: Data?.kode_indikator || "",
-            target: Data?.target || "0",
-            satuan: Data?.satuan || "",
-            tahun: Data?.tahun || String(branding?.tahun?.value),
+            targets: metode === "edit"
+                ? (target_edit && target_edit.length > 0
+                    ? target_edit.map((t: Targets) => ({
+                        id: t.id || "",
+                        target: t.target || "",
+                        satuan: t.satuan || "",
+                    }))
+                    : [
+                        {
+                            id: "",
+                            kode_indikator: indikator?.kode_indikator || '',
+                            tahun: tahun || '',
+                            target: "",
+                            satuan: "",
+                        }
+                    ]
+                )
+                : [
+                    {
+                        kode_indikator: indikator?.kode_indikator || '',
+                        tahun: tahun || '',
+                        target: "",
+                        satuan: "",
+                    }
+                ]
         }
     });
 
-    const token = getToken();
+    const { fields } = useFieldArray({
+        name: "targets",
+        control,
+    });
 
-    const [IsLoading, setIsLoading] = useState<boolean>(false);
     const [Proses, setProses] = useState<boolean>(false);
 
-    const onSubmit: SubmitHandler<Indikator> = async (data) => {
-        const payload = {
-            kode_indikator: data.kode_indikator,
-            tahun: data.tahun,
-            target: data.target,
-            satuan: data.satuan,
-        }
-        try {
-            let url = `matrix_renja/target/${menu}`;
-            setProses(true);
-            const response = await fetch(`${branding?.api_perencanaan}/${url}`, {
-                method: "PUT",
-                headers: {
-                    Authorization: `${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
-            const result = await response.json();
-            if (result.code === 201 || result.code === 200) {
-                AlertNotification("Berhasil", `Berhasil Mengubah Target Satuan dalam Indikator`, "success", 1000);
-                onClose();
-                onSuccess();
-                reset();
-            } else if (result.code === 500) {
-                AlertNotification("Gagal", `${result.data}`, "error", 2000);
-            } else {
-                AlertNotification("Gagal", "terdapat kesalahan pada backend / database server dengan response !ok", "error", 2000);
-                console.error(result);
-            }
-        } catch (err) {
-            AlertNotification("Gagal", `${err}`, "error", 2000);
-        } finally {
-            setProses(false);
-        }
-    };
+    const token = getToken();
 
     const handleClose = () => {
         onClose();
         reset();
     }
 
-    if (!isOpen) return null;
-    return (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-            <div className="fixed inset-0 bg-black opacity-30" onClick={handleClose}></div>
-            <div className={`bg-white rounded-lg p-8 z-10 w-5/6 max-h-[80%] overflow-auto`}>
-                {IsLoading ?
-                    <LoadingClip />
-                    :
-                    <>
-                        <div className="w-max-[500px] py-2 border-b">
-                            <h1 className="text-xl uppercase text-center">Ubah Target Satuan dalam Indikator Matrix</h1>
-                        </div>
-                        <form
-                            onSubmit={handleSubmit(onSubmit)}
-                            className="flex flex-col mx-5 py-5"
-                        >
-                            <div className="flex flex-col my-2 py-2 px-5 border border-sky-700 rounded-lg">
-                                <div className="flex flex-col py-3">
-                                    <label
-                                        className="uppercase text-xs font-bold text-gray-700 my-2"
-                                        htmlFor="indikator"
-                                    >
-                                        Indikator:
-                                    </label>
-                                    <Controller
-                                        name={`indikator`}
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                {...field}
-                                                className="border px-4 py-2 rounded-lg"
-                                                id="indikator"
-                                                disabled
-                                                placeholder="masukkan Indikator"
-                                            />
-                                        )}
-                                    />
-                                </div>
-                                <div className="flex gap-2 justify-between my-2 p-3 border border-gray-200 rounded-lg">
-                                    <Controller
-                                        name={`target`}
-                                        control={control}
-                                        render={({ field }) => (
-                                            <div className="flex flex-col py-1 w-full">
-                                                <label className="uppercase text-xs font-bold text-gray-700 mb-2">
-                                                    Target :
-                                                </label>
-                                                <input
-                                                    {...field}
-                                                    type="text"
-                                                    inputMode="decimal"
-                                                    className="border px-4 py-2 rounded-lg"
-                                                    placeholder="Masukkan target"
-                                                    onChange={(e) => {
-                                                        const value = e.target.value;
+    const onSubmit: SubmitHandler<FormValue> = async (data) => {
+        const formDataTambah = {
+            //key : value
+            targets: data.targets.map((t) => ({
+                kode_indikator: indikator?.kode_indikator || "",
+                target: t.target,
+                satuan: t.satuan,
+                tahun: tahun,
+            }))
+        };
+        const formDataEdit = {
+            //key : value
+            targets: data.targets.map((t) => ({
+                id: t.id,
+                target: t.target,
+                satuan: t.satuan,
+                tahun: tahun,
+            }))
+        };
+        const getBody = () => {
+            if (metode === "tambah") return formDataTambah;
+            if (metode === "edit") return formDataEdit;
+            return {};
+        };
+        // if(metode === "tambah"){
+        //     console.log(formDataTambah);
+        // } else {
+        //     console.log(formDataEdit);
+        // }
+        try {
+            setProses(true);
+            let url = ""
+            if (metode === "tambah") {
+                url = `${fitur}/${menu}/target/create`
+            } else {
+                url = `${fitur}/${menu}/target/update`
+            }
+            const response = await fetch(`${branding?.api_perencanaan}/${url}`, {
+                method: metode === "tambah" ? "POST" : "PUT",
+                headers: {
+                    Authorization: `${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(getBody()),
+            });
+            if (response.ok) {
+                AlertNotification("Berhasil", "Berhasil mengubah Target Satuan", "success", 1000);
+                handleClose();
+                onSuccess();
+            } else {
+                AlertNotification("Gagal", "terdapat kesalahan pada backend / database server", "error", 2000);
+            }
+        } catch (err) {
+            AlertNotification("Gagal", "cek koneksi internet/terdapat kesalahan pada database server", "error", 2000);
+        } finally {
+            setProses(false);
+        }
+    };
 
-                                                        if (/^[0-9.,-]*$/.test(value)) {
-                                                            field.onChange(value);
-                                                        }
-                                                    }}
+    if (!isOpen) {
+        return null;
+    } else {
+
+        return (
+            <div className="fixed inset-0 flex items-center justify-center z-50">
+                <div className={`fixed inset-0 bg-black opacity-30`} onClick={handleClose}></div>
+                <div className={`bg-white rounded-lg p-8 z-10 w-4/5 text-start`}>
+                    <div className="w-max-[500px] py-2 border-b text-center">
+                        <h1 className="text-xl uppercase">{metode} Target {menu}</h1>
+                    </div>
+                    <form
+                        onSubmit={handleSubmit(onSubmit)}
+                        className="flex flex-col mx-5 py-5"
+                    >
+                        <div className="flex flex-col gap-1 mb-2">
+                            <label className="uppercase text-xs font-bold text-gray-700 my-1 ml-1">
+                                Indikator :
+                            </label>
+                            <h1 className="border border-gray-700 rounded-lg p-2">{indikator?.indikator || "-"}</h1>
+                        </div>
+                        <div className="flex flex-col gap-1 mb-2">
+                            <label className="uppercase text-xs font-bold text-gray-700 my-1 ml-1">
+                                Definisi Operasional :
+                            </label>
+                            <h1 className="border border-gray-700 rounded-lg p-2">{indikator?.definisi_operasional || "-"}</h1>
+                        </div>
+                        <div className="flex flex-col gap-1 mb-2">
+                            <label className="uppercase text-xs font-bold text-gray-700 my-1 ml-1">
+                                Rumus Perhitungan :
+                            </label>
+                            <h1 className="border border-gray-700 rounded-lg p-2">{indikator?.rumus_perhitungan || "-"}</h1>
+                        </div>
+                        <div className="flex flex-col gap-1 mb-2">
+                            <label className="uppercase text-xs font-bold text-gray-700 my-1 ml-1">
+                                Sumber Data:
+                            </label>
+                            <h1 className="border border-gray-700 rounded-lg p-2">{indikator?.sumber_data || "-"}</h1>
+                            {target_awal.map((ta: Targets, index: number) => (
+                                <div key={index} className="flex flex-col gap-1 my-1 border border-emerald-500 p-2 rounded-lg">
+                                    <h1 className={`font-bold text-xl uppercase ${menu === "rankhir" ? "text-red-600" : "text-yellow-600"}`}>
+                                        {menu === "rankhir" ? "Target Ranwal" : "Target Rankir"}
+                                    </h1>
+                                    <div className="flex items-center gap-1">
+                                        <div className="flex flex-col py-3 w-full">
+                                            <label className="uppercase text-xs font-bold text-gray-700 my-2">
+                                                Target:
+                                            </label>
+                                            <h1 className="border border-gray-700 rounded-lg p-2">{ta.target || "-"}</h1>
+                                        </div>
+                                        <div className="flex flex-col py-3 w-full">
+                                            <label className="uppercase text-xs font-bold text-gray-700 my-2">
+                                                Satuan:
+                                            </label>
+                                            <h1 className="border border-gray-700 rounded-lg p-2">{ta.satuan || "-"}</h1>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        {fields.map((field, index: number) => (
+                            <div key={field.id} className="flex flex-col gap-1 my-1 border border-emerald-500 p-2 rounded-lg">
+                                <h1 className={`font-bold text-xl uppercase ${menu === "rankhir" ? "text-yellow-600" : "text-blue-600"}`}>
+                                    Target {menu}
+                                </h1>
+                                <div className="flex items-center gap-1">
+                                    <div className="flex flex-col py-3 w-full">
+                                        <label className="uppercase text-xs font-bold text-gray-700 my-2">
+                                            Target:
+                                        </label>
+                                        <Controller
+                                            name={`targets.${index}.target`}
+                                            control={control}
+                                            render={({ field }) => (
+                                                <input
+                                                    {...field}
+                                                    type="number"
+                                                    className="border px-4 py-2 rounded-lg"
+                                                    placeholder="Masukkan Target"
                                                 />
-                                            </div>
-                                        )}
-                                    />
-                                    <Controller
-                                        name={`satuan`}
-                                        control={control}
-                                        render={({ field }) => (
-                                            <div className="flex flex-col py-1 w-full">
-                                                <label className="uppercase text-xs font-bold text-gray-700 mb-2">
-                                                    Satuan :
-                                                </label>
+                                            )}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col py-3 w-full">
+                                        <label className="uppercase text-xs font-bold text-gray-700 my-2">
+                                            Satuan:
+                                        </label>
+                                        <Controller
+                                            name={`targets.${index}.satuan`}
+                                            control={control}
+                                            render={({ field }) => (
                                                 <input
                                                     {...field}
                                                     className="border px-4 py-2 rounded-lg"
-                                                    placeholder="Masukkan satuan"
+                                                    placeholder="Masukkan Satuan"
                                                 />
-                                            </div>
-                                        )}
-                                    />
+                                            )}
+                                        />
+                                    </div>
                                 </div>
                             </div>
-                            <ButtonSky className="w-full mt-3" type="submit" disabled={Proses}>
+                        ))}
+                        <div className="flex flex-col items-center gap-1 mt-5">
+                            <ButtonSky className="w-full" type="submit" disabled={Proses}>
                                 {Proses ?
                                     <span className="flex">
                                         <LoadingButtonClip />
                                         Menyimpan...
                                     </span>
                                     :
-                                    "Simpan"
+                                    <span className="flex items-center gap-1">
+                                        <TbDeviceFloppy />
+                                        Simpan
+                                    </span>
                                 }
                             </ButtonSky>
-                            <ButtonRed type="button" className="w-full my-2" onClick={handleClose}>
+                            <ButtonRed className="w-full flex items-center gap-1" onClick={handleClose}>
+                                <TbX />
                                 Batal
                             </ButtonRed>
-                        </form>
-                    </>
-                }
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
-    )
+        )
+    }
 }

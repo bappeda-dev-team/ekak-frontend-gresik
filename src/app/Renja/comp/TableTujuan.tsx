@@ -7,8 +7,8 @@ import { ButtonBlack, ButtonSkyBorder, ButtonGreenBorder, ButtonRedBorder, Butto
 import { useBrandingContext } from "@/context/BrandingContext";
 import { useRouter } from "next/navigation";
 import { AlertNotification, AlertQuestion } from "@/components/global/Alert";
-import { ModalIndikatorRenja, ModalEditIndikatorRenja } from "./ModalIndikatorRenja";
-import { TbCirclePlus, TbLock, TbLockOpen, TbPencil, TbRefresh, TbTrash } from "react-icons/tb";
+import { TbLock, TbLockOpen, TbPencil, TbRefresh, TbTrash } from "react-icons/tb";
+import { ModalTargetSatuanRenja } from "./ModalTargetSatuanRenja";
 
 interface Target {
     id: string;
@@ -23,6 +23,8 @@ interface Indikator {
     kode_indikator: string;
     id_tujuan_opd: number;
     indikator: string;
+    tipe_realisasi: string;
+    jenis_realisasi: string;
     definisi_operasional: string;
     rumus_perhitungan: string;
     sumber_data: string;
@@ -63,18 +65,15 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
     const [Data, setData] = useState<Tujuan[]>([]);
     const [Error, setError] = useState<boolean | null>(null);
 
-    const [ModalTambahIndikator, setModalTambahIndikator] = useState<boolean>(false);
-    const [ModalEditIndikator, setModalEditIndikator] = useState<boolean>(false);
-
+    const [OpenModalTarget, setOpenModalTarget] = useState<boolean>(false);
     const [TargetAwal, setTargetAwal] = useState<Target[]>([]);
     const [TargetEdit, setTargetEdit] = useState<Target[]>([]);
-    const [DataEdit, setDataEdit] = useState<Indikator | null>(null);
-    const [IdTujuan, setIdTujuan] = useState<number>(0);
+    const [Indikator, setIndikator] = useState<Indikator | null>(null);
+    const [JenisModal, setJenisModal] = useState<"tambah" | "edit">("tambah");
 
     const [Loading, setLoading] = useState<boolean>(false);
     const [LoadingStatus, setLoadingStatus] = useState<boolean>(false);
     const [FetchTrigger, setFetchTrigger] = useState<boolean>(false);
-    const [Proses, setProses] = useState<boolean>(false);
     const token = getToken();
     const router = useRouter();
 
@@ -163,45 +162,19 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
     }
 
     const handleFetchTrigger = () => { setFetchTrigger((prev) => !prev) }
-    const handleTambahIndikator = (tujuan_id: number) => {
-        if (ModalTambahIndikator) {
-            setModalTambahIndikator(false);
-            setIdTujuan(tujuan_id);
-        } else {
-            setModalTambahIndikator(true);
-            setIdTujuan(tujuan_id);
-        }
-    }
-    const handleEditIndikator = (Data: Indikator | null, target_awal: Target[], target_edit: Target[]) => {
-        if (ModalEditIndikator) {
-            setModalEditIndikator(false);
-            setDataEdit(Data);
-            setTargetEdit(target_edit);
+    const handleModalTarget = (indikator: Indikator | null, jenis: "tambah" | "edit", target_awal: Target[], target_edit: Target[]) => {
+        if (OpenModalTarget) {
+            setOpenModalTarget(false);
+            setIndikator(indikator);
+            setJenisModal(jenis);
             setTargetAwal(target_awal);
-        } else {
-            setModalEditIndikator(true);
-            setDataEdit(Data);
             setTargetEdit(target_edit);
+        } else {
+            setOpenModalTarget(true);
+            setIndikator(indikator);
+            setJenisModal(jenis);
             setTargetAwal(target_awal);
-        }
-    }
-    const hapusIndikator = async (kode_indikator: string) => {
-        try {
-            setProses(true);
-            const response = await fetch(`${branding?.api_perencanaan}/tujuan_opd/renja/indikator/delete/${kode_indikator}`, {
-                method: "DELETE",
-                headers: {
-                    Authorization: `${token}`,
-                    'Content-Type': 'application/json',
-                },
-            })
-            AlertNotification("Berhasil", "Indikator Berhasil Dihapus", "success", 1000);
-            handleFetchTrigger();
-        } catch (err) {
-            AlertNotification("Gagal", `${err}`, "error", 2000);
-            console.log(err);
-        } finally {
-            setProses(false);
+            setTargetEdit(target_edit);
         }
     }
 
@@ -228,7 +201,7 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                             {LoadingStatus ?
                                 <div className="flex items-center gap-1">
                                     <LoadingClip />
-                                    Loading Status Lock Tujuan Pemda Penetapan
+                                    Loading Status Lock Tujuan OPD Penetapan
                                 </div>
                                 :
                                 <div className={`flex items-center justify-between w-full gap-1 ${Lock ? "text-red-800" : "text-emerald-800"}`}>
@@ -237,7 +210,7 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                                             <div className="flex items-center gap-2">
                                                 <p className="p-1 border border-red-800 rounded-full"><TbLock /></p>
                                                 <div className="flex flex-col">
-                                                    <p className="font-semibold">Tujuan Pemda Penetapan Terkunci</p>
+                                                    <p className="font-semibold">Tujuan OPD Penetapan Terkunci</p>
                                                     <p className="text-sm font-light">Tidak bisa mengubah data yang terkunci / Lock</p>
                                                 </div>
                                             </div>
@@ -257,7 +230,7 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                                         <>
                                             <div className="flex items-center gap-2">
                                                 <p className="p-1 border border-emerald-800 rounded-full"><TbLockOpen /></p>
-                                                <p>Tujuan Pemda Penetapan Tidak Terkunci</p>
+                                                <p>Tujuan OPD Penetapan Tidak Terkunci</p>
                                             </div>
                                             <ButtonBlack
                                                 className="flex items-center gap-1"
@@ -284,11 +257,15 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 max-w-[100px] text-center">No</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[300px]">Urusan & Bidang Urusan</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[400px] text-center">Tujuan OPD</td>
-                                <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[200px] text-center">Aksi</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[300px]">Indikator</td>
+                                <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[150px]">Tipe Realisasi</td>
+                                <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[150px]">Jenis Realisasi</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[300px]">Definisi Operasional</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[300px]">Rumus Perhitungan</td>
                                 <td rowSpan={menu === "ranwal" ? 2 : 3} className="border-r border-b px-6 py-3 min-w-[300px]">Sumber Data</td>
+                                {menu != "ranwal" &&
+                                    <td rowSpan={3} className="border-r border-b px-6 py-3 min-w-[150px] text-center">Aksi</td>
+                                }
                                 <th colSpan={menu === "ranwal" ? 2 : 4} className="border-l border-b px-6 py-3 min-w-[100px]">{branding?.tahun?.value || 0}</th>
                             </tr>
                             {menu != "ranwal" &&
@@ -312,7 +289,7 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                             {Data.length == 0 ?
                                 <tr>
                                     <td className="px-6 py-3 uppercase" colSpan={13}>
-                                        Tidak ada User / Belum Ditambahkan
+                                        Data Belum Ditambahkan
                                     </td>
                                 </tr>
                                 :
@@ -339,23 +316,14 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                                                                 {item.tujuan || "-"}
                                                             </p>
                                                         </td>
-                                                        <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6 h-full`} rowSpan={item.indikator.length !== 0 ? item.indikator.length + 1 : 2}>
-                                                            <div className="flex justify-center">
-                                                                <ButtonSkyBorder
-                                                                    className="flex items-center gap-1"
-                                                                    onClick={() => handleTambahIndikator(item.id_tujuan_opd)}
-                                                                >
-                                                                    <TbCirclePlus />
-                                                                    Indikator
-                                                                </ButtonSkyBorder>
-                                                            </div>
-                                                        </td>
                                                     </tr>
                                                     {/* INDIKATOR */}
                                                     {item.indikator.length === 0 ? (
                                                         <React.Fragment>
                                                             <tr>
-                                                                <td colSpan={30} className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6 bg-yellow-500 text-white`}>indikator tujuan belum di tambahkan</td>
+                                                                <td colSpan={30} className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6 bg-yellow-500 text-white`}>
+                                                                    indikator tujuan belum di tambahkan di renstra / target renstra di tahun {branding?.tahun?.value} kosong
+                                                                </td>
                                                             </tr>
                                                         </React.Fragment>
                                                     ) : (
@@ -364,45 +332,40 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                                                                 <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>
                                                                     <div className="flex flex-col gap-2">
                                                                         <p>{i.indikator || "-"}</p>
-                                                                        <div className="flex items-center justify-center gap-1 pt-2 border-t border-gray-300">
-                                                                            <ButtonGreenBorder
-                                                                                // onClick={() => handleEditIndikator(i, )}
-                                                                                onClick={() => {
-                                                                                    if (menu === "rankhir") {
-                                                                                        if (i.target_rankhir[0].id) {
-                                                                                            handleEditIndikator(i, i.target_ranwal, [])
-                                                                                        } else {
-                                                                                            handleEditIndikator(i, i.target_ranwal, i.target_rankhir)
-                                                                                        }
-                                                                                    } else {
-                                                                                        if (i.target_penetapan[0].id) {
-                                                                                            handleEditIndikator(i, i.target_rankhir, [])
-                                                                                        } else {
-                                                                                            handleEditIndikator(i, i.target_rankhir, i.target_penetapan)
-                                                                                        }
-                                                                                    }
-
-                                                                                }}
-                                                                                className="rounded-full"
-                                                                                disabled={menu === "ranwal"}
-                                                                            >
-                                                                                <TbPencil />
-                                                                            </ButtonGreenBorder>
-                                                                            <ButtonRedBorder
-                                                                                onClick={() => AlertQuestion("Hapus", "Hapus Indikator ini?", "question", "Hapus", "Batal").then((resp) => {
-                                                                                    if (resp.isConfirmed) {
-                                                                                        hapusIndikator(i.kode_indikator);
-                                                                                    }
-                                                                                })}
-                                                                            >
-                                                                                <TbTrash />
-                                                                            </ButtonRedBorder>
-                                                                        </div>
                                                                     </div>
                                                                 </td>
+                                                                <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>{i.tipe_realisasi || "-"}</td>
+                                                                <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>{i.jenis_realisasi || "-"}</td>
                                                                 <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>{i.definisi_operasional || "-"}</td>
                                                                 <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>{i.rumus_perhitungan || "-"}</td>
                                                                 <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6`}>{i.sumber_data || "-"}</td>
+                                                                {menu != "ranwal" &&
+                                                                    <td className={`border-x border-b ${Lock ? "border-red-500" : "border-emerald-500"} px-6 py-6 h-full`}>
+                                                                        <div className="flex justify-center">
+                                                                            <ButtonSkyBorder
+                                                                                className="flex items-center gap-1"
+                                                                                onClick={() => {
+                                                                                    if (menu === "rankhir") {
+                                                                                        if (i.target_rankhir[0].id === "") {
+                                                                                            handleModalTarget(i, "tambah", i.target_ranwal, [])
+                                                                                        } else {
+                                                                                            handleModalTarget(i, "edit", i.target_ranwal, i.target_rankhir)
+                                                                                        }
+                                                                                    } else {
+                                                                                        if (i.target_penetapan[0].id === "") {
+                                                                                            handleModalTarget(i, "tambah", i.target_rankhir, [])
+                                                                                        } else {
+                                                                                            handleModalTarget(i, "edit", i.target_rankhir, i.target_penetapan)
+                                                                                        }
+                                                                                    }
+                                                                                }}
+                                                                            >
+                                                                                <TbPencil />
+                                                                                Target
+                                                                            </ButtonSkyBorder>
+                                                                        </div>
+                                                                    </td>
+                                                                }
                                                                 {i.target &&
                                                                     i.target.map((t: Target) => (
                                                                         <React.Fragment key={t.id}>
@@ -446,31 +409,22 @@ const TableTujuan: React.FC<Table> = ({ kode_opd, tahun, menu }) => {
                             }
                         </tbody>
                     </table>
-                    {ModalTambahIndikator &&
-                        <ModalIndikatorRenja
-                            isOpen={ModalTambahIndikator}
-                            onClose={() => handleTambahIndikator(0)}
-                            onSuccess={() => handleFetchTrigger()}
-                            tujuan_id={String(IdTujuan)}
-                            tahun={tahun}
-                            jenis="tujuan_opd"
-                            menu={menu}
-                        />
-                    }
-                    {ModalEditIndikator &&
-                        <ModalEditIndikatorRenja
-                            isOpen={ModalEditIndikator}
-                            onClose={() => handleEditIndikator(null, [], [])}
-                            onSuccess={() => handleFetchTrigger()}
-                            Data={DataEdit}
-                            target_awal={TargetAwal}
-                            target_edit={TargetEdit}
-                            jenis="tujuan_opd"
-                            menu={menu}
-                        />
-                    }
                 </div>
             </div>
+            {OpenModalTarget &&
+                <ModalTargetSatuanRenja
+                    isOpen={OpenModalTarget}
+                    onClose={() => handleModalTarget(null, "tambah", [], [])}
+                    indikator={Indikator}
+                    target_awal={TargetAwal}
+                    target_edit={TargetEdit}
+                    tahun={String(tahun)}
+                    onSuccess={handleFetchTrigger}
+                    menu={menu}
+                    metode={JenisModal}
+                    fitur="tujuan_opd"
+                />
+            }
         </>
     )
 }

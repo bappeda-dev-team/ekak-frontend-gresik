@@ -9,7 +9,7 @@ import { ModalAnggaranMatrixRenja } from "./ModalAnggaranMatrixRenja";
 import { AlertNotification, AlertQuestion } from "@/components/global/Alert";
 import { useBrandingContext } from "@/context/BrandingContext";
 import { formatRupiah } from "@/components/utils/format-rupiah";
-import { ModalTargetSatuanRenja } from "./ModalTargetSatuanRenja";
+import { ModalTargetSatuanMatrixRenja } from "./ModalTargetSatuanMatrixRenja";
 
 interface Renja {
     nama: string;
@@ -613,7 +613,7 @@ export const TrMatrix: React.FC<Tr> = ({ jenis, type, kode_opd, kode, menu, nama
                 </>
             }
             {ModalTarget &&
-                <ModalTargetSatuanRenja
+                <ModalTargetSatuanMatrixRenja
                     isOpen={ModalTarget}
                     onClose={() => handleModalTarget(null)}
                     onSuccess={fetchTrigger}
