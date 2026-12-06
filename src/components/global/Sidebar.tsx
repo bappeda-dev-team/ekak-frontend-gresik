@@ -66,7 +66,10 @@ import {
     TbFlagPin,
     TbPencilPlus,
     TbShieldSearch,
-    TbLockSquare
+    TbLockSquare,
+    TbFileImport,
+    TbFileCheck,
+    TbRubberStamp
 } from "react-icons/tb";
 import Image from "next/image";
 import { usePathname, useParams } from "next/navigation";
@@ -106,6 +109,9 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
     const [RKPD, setRKPD] = useState<boolean | null>(null);
     const [Renstra, setRenstra] = useState<boolean | null>(null);
     const [Renja, setRenja] = useState<boolean | null>(null);
+    const [RenjaRanwal, setRenjaRanwal] = useState<boolean | null>(null);
+    const [RenjaRankir, setRenjaRankir] = useState<boolean | null>(null);
+    const [RenjaPenetapan, setRenjaPenetapan] = useState<boolean | null>(null);
     const [UsulanLaporan, setUsulanLaporan] = useState<boolean | null>(null);
     const [Review, setReview] = useState<boolean | null>(null);
     const [RenstraView, setRenstraView] = useState<boolean | null>(null);
@@ -1375,54 +1381,218 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
                             <div
                                 className={`transition-all duration-300 ease-in-out ${Renja ? "px-3 py-2 flex flex-col border-l-2 border-white rounded-b-xl ml-2  max-h-screen opacity-100" : "max-h-0 opacity-0 pointer-events-none"}`}
                             >
-                                <Link href="/Renja/tujuanopd">
-                                    <li
-                                        className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl ${url === "/Renja/tujuanopd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                {/* LABEL RENJA RANWAL */}
+                                <li
+                                className={`flex justify-between font-medium items-center gap-x-2 cursor-pointer p-2 rounded-xl hover:bg-slate-500 transition-all duration-300 ease-in-out`}
+                                onClick={() => setRenjaRanwal(RenjaRanwal ? false : true)}
+                                >
+                                <div className="flex items-center gap-2">
+                                    <TbFileImport className="text-xl" />
+                                    <span
+                                    className={`${!isOpen && "hidden"} origin-left duration-200`}
                                     >
-                                        <TbMapPin className="text-xl" />
-                                        <span
-                                            className={`${!isOpen && "hidden"} origin-left duration-200`}
-                                        >
-                                            Tujuan OPD
-                                        </span>
+                                    Ranwal
+                                    </span>
+                                </div>
+                                <TbChevronRight
+                                    className={`transition-all duration-200 ease-in-out ${RenjaRanwal ? "rotate-90" : ""}`}
+                                />
+                                </li>
+                                {/* SUBS MENU RENJA RANWAL */}
+                                <div
+                                className={`transition-all duration-300 ease-in-out ${RenjaRanwal ? "px-3 py-2 flex flex-col border-l-2 border-white rounded-b-xl ml-2  max-h-screen opacity-100" : "max-h-0 opacity-0 pointer-events-none"}`}
+                                >
+                                <Link href="/Renja/ranwal/tujuan-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/ranwal/tujuan-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbMapPin className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Tujuan
+                                    </span>
                                     </li>
                                 </Link>
-                                <Link href="/Renja/sasaranopd">
+                                <Link href="/Renja/ranwal/sasaran-opd">
                                     <li
-                                        className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl ${url === "/Renja/sasaranopd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/ranwal/sasaran-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
                                     >
-                                        <TbTarget className="text-xl" />
-                                        <span
-                                            className={`${!isOpen && "hidden"} origin-left duration-200`}
-                                        >
-                                            Sasaran OPD
-                                        </span>
+                                    <TbTarget className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Sasaran
+                                    </span>
                                     </li>
                                 </Link>
-                                <Link href="/Renja/ikuopd">
+                                <Link href="/Renja/ranwal/iku-opd">
                                     <li
-                                        className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl ${url === "/Renja/ikuopd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/ranwal/iku-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
                                     >
-                                        <TbChartBar className="text-xl" />
-                                        <span
-                                            className={`${!isOpen && "hidden"} origin-left duration-200`}
-                                        >
-                                            IKU OPD
-                                        </span>
+                                    <TbChartBar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        IKU
+                                    </span>
                                     </li>
                                 </Link>
-                                <Link href="/Renja/matrix-renja">
+                                <Link href="/Renja/ranwal/matrix-ranwal">
                                     <li
-                                        className={`flex items-center gap-x-2 cursor-pointer p-2 rounded-xl ${url === "/Renja/matrix-renja" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/ranwal/matrix-ranwal" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
                                     >
-                                        <TbShoppingCartDollar className="text-xl" />
-                                        <span
-                                            className={`${!isOpen && "hidden"} origin-left duration-200`}
-                                        >
-                                            Matrix Renja
-                                        </span>
+                                    <TbShoppingCartDollar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Matrix
+                                    </span>
                                     </li>
                                 </Link>
+                                </div>
+                                {/* LABEL RENJA RANKIR */}
+                                <li
+                                className={`flex justify-between font-medium items-center gap-x-2 cursor-pointer p-2 rounded-xl hover:bg-slate-500 transition-all duration-300 ease-in-out`}
+                                onClick={() => setRenjaRankir(RenjaRankir ? false : true)}
+                                >
+                                <div className="flex items-center gap-2">
+                                    <TbFileCheck className="text-xl" />
+                                    <span
+                                    className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                    Rankir
+                                    </span>
+                                </div>
+                                <TbChevronRight
+                                    className={`transition-all duration-200 ease-in-out ${RenjaRankir ? "rotate-90" : ""}`}
+                                />
+                                </li>
+                                {/* SUBS MENU RENJA RANKIR */}
+                                <div
+                                className={`transition-all duration-300 ease-in-out ${RenjaRankir ? "px-3 py-2 flex flex-col border-l-2 border-white rounded-b-xl ml-2  max-h-screen opacity-100" : "max-h-0 opacity-0 pointer-events-none"}`}
+                                >
+                                <Link href="/Renja/rankir/tujuan-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/rankir/tujuan-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbMapPin className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Tujuan
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/rankir/sasaran-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/rankir/sasaran-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbTarget className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Sasaran
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/rankir/iku-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/rankir/iku-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbChartBar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        IKU
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/rankir/matrix-rankir">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/rankir/matrix-rankir" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbShoppingCartDollar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Matrix
+                                    </span>
+                                    </li>
+                                </Link>
+                                </div>
+                                {/* LABEL RENJA PENETAPAN */}
+                                <li
+                                className={`flex justify-between font-medium items-center gap-x-2 cursor-pointer p-2 rounded-xl hover:bg-slate-500 transition-all duration-300 ease-in-out`}
+                                onClick={() =>
+                                    setRenjaPenetapan(RenjaPenetapan ? false : true)
+                                }
+                                >
+                                <div className="flex items-center gap-2">
+                                    <TbRubberStamp className="text-xl" />
+                                    <span
+                                    className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                    Penetapan
+                                    </span>
+                                </div>
+                                <TbChevronRight
+                                    className={`transition-all duration-200 ease-in-out ${RenjaPenetapan ? "rotate-90" : ""}`}
+                                />
+                                </li>
+                                {/* SUBS MENU RENJA PENETAPAN */}
+                                <div
+                                className={`transition-all duration-300 ease-in-out ${RenjaPenetapan ? "px-3 py-2 flex flex-col border-l-2 border-white rounded-b-xl ml-2  max-h-screen opacity-100" : "max-h-0 opacity-0 pointer-events-none"}`}
+                                >
+                                <Link href="/Renja/penetapan/tujuan-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/penetapan/tujuan-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbMapPin className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Tujuan
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/penetapan/sasaran-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/penetapan/sasaran-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbTarget className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Sasaran
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/penetapan/iku-opd">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/penetapan/iku-opd" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbChartBar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        IKU
+                                    </span>
+                                    </li>
+                                </Link>
+                                <Link href="/Renja/penetapan/matrix-penetapan">
+                                    <li
+                                    className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/Renja/penetapan/matrix-penetapan" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                                    >
+                                    <TbShoppingCartDollar className="text-xl" />
+                                    <span
+                                        className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                    >
+                                        Matrix
+                                    </span>
+                                    </li>
+                                </Link>
+                                </div>
                             </div>
                             <Link href="/rencanaaksiopd">
                                 <li
@@ -1788,6 +1958,18 @@ export const Sidebar = ({ isZoomed, isOpen, toggleSidebar }: SidebarProps) => {
                                 </li>
                             </Link>
                         </div>
+                        <Link href="/perjanjian-kinerja">
+                            <li
+                                className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/perjanjian-kinerja" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}
+                            >
+                                <TbChecklist className="text-xl" />
+                                <span
+                                className={`${!isOpen && "hidden"} origin-left duration-200`}
+                                >
+                                Perjanjian Kinerja
+                                </span>
+                            </li>
+                        </Link>
                         <Link href="#">
                             <li className={`flex items-center gap-x-2 text-sm cursor-pointer p-2 rounded-xl ${url === "/rencanakinerja-kak" ? "bg-white text-gray-800" : "hover:bg-slate-500"}`}>
                                 <TbChecklist className="text-xl" />
